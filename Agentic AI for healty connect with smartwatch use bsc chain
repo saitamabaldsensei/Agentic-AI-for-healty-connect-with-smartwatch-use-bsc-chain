@@ -1,0 +1,56 @@
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract HealthAgent {
+
+    address public owner;
+
+    struct HealthData {
+        uint256 heartRate;
+        uint256 steps;
+        uint256 sleepHours;
+        uint256 calories;
+        uint256 healthScore;
+        string aiRecommendation;
+    }
+
+    mapping(address => HealthData) public users;
+
+    event HealthUpdated(address user, uint256 score);
+    event RecommendationUpdated(address user, string advice);
+
+    constructor() {
+        owner = msg.sender;
+    }
+
+    function updateHealth(
+        address user,
+        uint256 heartRate,
+        uint256 steps,
+        uint256 sleepHours,
+        uint256 calories,
+        uint256 score,
+        string memory recommendation
+    ) public {
+        require(msg.sender == owner, "AI agent only");
+
+        users[user] = HealthData(
+            heartRate,
+            steps,
+            sleepHours,
+            calories,
+            score,
+            recommendation
+        );
+
+        emit HealthUpdated(user, score);
+        emit RecommendationUpdated(user, recommendation);
+    }
+
+    function getMyHealth()
+        public view returns (HealthData memory)
+    {
+        return users[msg.sender];
+    }
+}
